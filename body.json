@@ -1,0 +1,11 @@
+{
+    "max_tokens":  20,
+    "messages":  [
+                     {
+                         "content":  "Скажи одно слово: привет",
+                         "role":  "user"
+                     }
+                 ],
+    "model":  "google/gemma-4-26b-a4b-it:free",
+    "stream":  true
+}

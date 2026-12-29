@@ -1,0 +1,458 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Ключевые кадры, которые используются напрямую из CSS ───────────────── */
+@keyframes skeleton-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Блик, пробегающий по элементу при наведении. */
+@keyframes sheen {
+  0% {
+    transform: translateX(-160%) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-16deg);
+  }
+}
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    @apply bg-ink-950 text-zinc-100 antialiased;
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+    /*
+     * Без text-rendering: optimizeLegibility. Этот режим включает дорогой
+     * лигатурный/кернинговый расклад на КАЖДОМ текстовом узле и заметно
+     * замедляет первую отрисовку длинных страниц. На тёмной теме разница
+     * не видна, а стоимость ощутима.
+     */
+    /* Глубокий графит с лёгким верхним свечением */
+    background-image: linear-gradient(180deg, #0b0b10 0%, #08080a 45%, #08080a 100%);
+  }
+
+  /*
+   * Ambient-слой: три мягких цветных пятна задают глубину фона. Слой статичный
+   * (без анимации) намеренно — лишнее движение фона заставляет браузер
+   * перерисовывать большие области на каждом кадре, а покоящийся фон просто
+   * кэшируется: страница «спокойна» в покое.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -8%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(38rem 30rem at 22% 12%, rgba(16, 185, 129, 0.22), transparent 62%),
+      radial-gradient(34rem 26rem at 84% 6%, rgba(56, 189, 248, 0.16), transparent 64%),
+      radial-gradient(30rem 24rem at 62% 82%, rgba(139, 92, 246, 0.13), transparent 66%);
+  }
+
+  /* Заголовки без «висячих» слов */
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+
+  /* Якорные переходы не уезжают под липкую шапку */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    @apply bg-accent-500/30;
+  }
+
+  /* Единое кольцо фокуса для клавиатуры (и тач — без рамок по тапу) */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-500/60;
+  }
+
+  /*
+   * Текстовые поля оформляют фокус сами (рамка контейнера или класса .input),
+   * поэтому глобальное кольцо на них выглядит как «двойная кривая обводка»
+   * при клике мышью. Гасим его только для полей ввода.
+   */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply ring-0 ring-offset-0;
+  }
+
+  /* Скроллбар в тёмной теме */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #26262e transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-600;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Сначала прозрачная, потом плавно появляющаяся картинка-заглушка */
+  img {
+    @apply bg-white/[0.02];
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* =============================================================================
+ *  РЕЖИМ ЭКОНОМИИ (perf-lite).
+ *  Скрипт (ScrollReveal) ставит класс .perf-lite на <html>, если у устройства
+ *  мало ядер/памяти или включена экономия трафика. Убираем последний «налог»
+ *  на GPU — бесконечные фоновые анимации. Вёрстка и вид сохраняются: сайт
+ *  просто перестаёт постоянно перерисовываться на слабом железе.
+ * ========================================================================== */
+.perf-lite .animate-float-slow,
+.perf-lite .animate-float,
+.perf-lite .animate-glow-pulse,
+.perf-lite .animate-spin-slow,
+.perf-lite .animate-aurora,
+.perf-lite .animate-shimmer,
+.perf-lite .animate-pulse {
+  animation: none !important;
+}
+
+/* =============================================================================
+ *  ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ (reveal).
+ *  Блоки видимы по умолчанию (важно и для SEO, и для «первого кадра» без JS).
+ *  Компонент ScrollReveal при монтировании помечает классом .reveal-pending
+ *  только те элементы, что находятся НИЖЕ вьюпорта, и снимает его при входе в
+ *  экран — блок плавно «проявляется». Контент над сгибом не скрывается, поэтому
+ *  нет «мигания» при гидратации.
+ *
+ *  Варианты задаются атрибутом data-reveal (по умолчанию — снизу):
+ *  data-reveal="left|right|scale|fade". Задержку — через CSS-переменную
+ *  --reveal-delay (мс), например style={{ ['--reveal-delay']: '120ms' }}.
+ * ========================================================================== */
+[data-reveal] {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  backface-visibility: hidden;
+}
+
+[data-reveal].reveal-pending {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+[data-reveal='left'].reveal-pending {
+  transform: translateX(-30px);
+}
+[data-reveal='right'].reveal-pending {
+  transform: translateX(30px);
+}
+[data-reveal='scale'].reveal-pending {
+  transform: translateY(18px) scale(0.96);
+}
+[data-reveal='fade'].reveal-pending {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: none;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* ── «Жидкое стекло» ──────────────────────────────────────────────────── */
+
+  /*
+   * Стекло БЕЗ backdrop-filter: полупрозрачная поверхность + градиентная
+   * hairline-окантовка (::before ниже) дают тот же «стеклянный» вид, но
+   * backdrop-blur — самая дорогая операция отрисовки. Он пересчитывается
+   * каждый раз, когда под элементом что-то двигается (скролл, анимации),
+   * и именно он «вешает» интерфейс на среднем железе. На тёмном фоне
+   * разница между размытием и чуть более плотным фоном не видна.
+   */
+  .glass,
+  .glass-strong {
+    position: relative;
+    @apply rounded-2xl border border-white/[0.08];
+  }
+
+  .glass {
+    @apply bg-white/[0.05] shadow-glass;
+  }
+
+  .glass-strong {
+    @apply bg-ink-900/85 shadow-glass-lg;
+  }
+
+  .glass::before,
+  .glass-strong::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.02) 32%,
+      rgba(16, 185, 129, 0.14) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /*
+   * Основная поверхность контента: тот же стеклянный вид, но без backdrop-blur —
+   * визуально то же самое, а на мобильных заметно дешевле.
+   */
+  .card {
+    position: relative;
+    @apply rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.055] to-white/[0.02] shadow-glass;
+  }
+
+  .card-hover {
+    @apply transition duration-300 ease-smooth hover:-translate-y-1 hover:border-white/[0.14] hover:from-white/[0.08] hover:shadow-lift;
+  }
+
+  .glass-hover {
+    @apply transition duration-300 ease-smooth hover:-translate-y-1 hover:border-white/[0.16] hover:bg-white/[0.07];
+  }
+
+  /*
+   * Блик, пробегающий по интерактивной поверхности при наведении. Псевдоэлемент
+   * зажат рамкой (inset:0 + border-radius:inherit), поэтому не выходит за пределы
+   * карточки и не обрезает «висящие» бейджи.
+   */
+  .card-hover::after,
+  .glass-hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.09) 48%,
+      transparent 62%
+    );
+    background-size: 260% 260%;
+    background-position: 130% 0;
+    opacity: 0;
+    transition: opacity 0.45s ease, background-position 0.9s ease;
+  }
+
+  .card-hover:hover::after,
+  .glass-hover:hover::after {
+    opacity: 1;
+    background-position: -30% 0;
+  }
+
+  .divider-glass {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-white/[0.12] to-transparent;
+  }
+
+  .icon-bubble {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-accent-300;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  /* Иконка «оживает» вместе с карточкой при наведении. */
+  .card-hover:hover .icon-bubble,
+  .glass-hover:hover .icon-bubble {
+    @apply border-accent-400/30 bg-accent-500/10 text-accent-200;
+    transform: translateY(-1px) scale(1.08);
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-accent-200 via-white to-accent-300 bg-clip-text text-transparent;
+    background-size: 200% 200%;
+  }
+
+  /* ── Кнопки ───────────────────────────────────────────────────────────── */
+
+  /* Тач-цель не меньше 44px на мобильных, на desktop — компактный вариант */
+  .btn {
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl
+      px-4 py-2.5 text-[15px] font-medium transition duration-200 ease-smooth
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60
+      active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50
+      sm:min-h-0 sm:text-sm;
+  }
+
+  .btn-primary {
+    @apply btn border border-accent-400/40 bg-gradient-to-b from-accent-400 to-accent-600 text-ink-950
+      shadow-[0_12px_34px_-14px_rgba(16,185,129,0.75)]
+      hover:from-accent-300 hover:to-accent-500 hover:shadow-glow;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Блик, пробегающий по основной кнопке при наведении. */
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(-160%) skewX(-16deg);
+    pointer-events: none;
+  }
+
+  .btn-primary:hover::after {
+    animation: sheen 0.85s ease;
+  }
+
+  .btn-ghost {
+    @apply btn border border-white/[0.1] bg-white/[0.05] text-zinc-100
+      hover:border-white/[0.2] hover:bg-white/[0.09];
+  }
+
+  .btn-subtle {
+    @apply btn text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100;
+  }
+
+  /* ── Формы и мелочи ───────────────────────────────────────────────────── */
+
+  /* text-base на мобильных: iOS Safari не зумит страницу при фокусе */
+  .input {
+    @apply w-full rounded-xl border border-white/[0.09] bg-white/[0.04] px-3.5 py-2.5 text-base
+      text-zinc-100 placeholder:text-zinc-500
+      transition-colors duration-200
+      focus:border-accent-400/60 focus:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-accent-500/20
+      sm:text-sm;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.06]
+      px-2.5 py-1 text-xs font-medium text-zinc-300;
+  }
+
+  /*
+   * Поле ввода чата. Фокус даёт ОДНУ мягкую подсветку рамки (без второго
+   * кольца от :focus-visible у самого textarea) — поэтому нет «кривой обводки»
+   * при клике. Тень и бордер переходят плавно.
+   */
+  .composer {
+    @apply relative rounded-2xl border border-white/[0.08] bg-white/[0.04] shadow-glass
+      transition-[border-color,box-shadow,background-color] duration-300 ease-smooth;
+  }
+
+  .composer:focus-within {
+    @apply border-accent-400/40 bg-white/[0.06];
+    box-shadow:
+      0 0 0 3px rgba(16, 185, 129, 0.12),
+      0 18px 44px -26px rgba(16, 185, 129, 0.6);
+  }
+
+  .link-muted {
+    @apply text-zinc-400 transition-colors duration-200 hover:text-accent-300;
+  }
+
+  /* Плейсхолдер загрузки: тот же силуэт, что и контент — страница «не мигает» */
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-white/[0.045];
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    animation: skeleton-sweep 1.5s ease-in-out infinite;
+  }
+
+  /* Мигающий курсор стриминга ответа */
+  .caret::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: caret 1s step-end infinite;
+  }
+}
+
+@layer utilities {
+  /* Отступ под «домашнюю полосу» iPhone */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Скролл-контейнеры диалога: инерция + без «прокрутки» родителя */
+  .scroll-area {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:" />
+    <title>NEUROHUB</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Иконки (lucide-подобные) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <g id="i-home"><path d="M3 10.7 12 3.5l9 7.2" /><path d="M5.5 9.6V20a1 1 0 0 0 1 1H17a1 1 0 0 0 1-1V9.6" /></g>
+        <g id="i-chat"><path d="M21 14.5a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" /></g>
+        <g id="i-terminal"><path d="M5 16.5l5-4.5-5-4.5" /><path d="M13 19h6" /></g>
+        <g id="i-user"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c.6-3.5 3.8-5.6 7.5-5.6s6.9 2.1 7.5 5.6" /></g>
+        <g id="i-sparkles"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4L5.9 9.6l4.4-1.7z" /><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /></g>
+        <g id="i-send"><path d="M12 19V5.5" /><path d="M5.5 12 12 5.5 18.5 12" /></g>
+        <g id="i-stop"><rect x="7" y="7" width="10" height="10" rx="1.8" /></g>
+        <g id="i-folder"><path d="M3 7.5a2 2 0 0 1 2-2h3.4l1.8 2H19a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></g>
+        <g id="i-play"><path d="M8.5 5.2 18.5 12l-10 6.8z" /></g>
+        <g id="i-copy"><rect x="9.5" y="9.5" width="10" height="10" rx="2" /><path d="M6 15H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 4h8A1.5 1.5 0 0 1 14.5 5.5v1" /></g>
+        <g id="i-check"><path d="M20 6.5 9.5 17 4 11.5" /></g>
+        <g id="i-login"><path d="M15 3.5h3.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H15" /><path d="M10 16.5 14.5 12 10 7.5" /><path d="M14.5 12H3.5" /></g>
+        <g id="i-logout"><path d="M9 3.5H5.5A1.5 1.5 0 0 0 4 5v14a1.5 1.5 0 0 0 1.5 1.5H9" /><path d="M17 16.5 21.5 12 17 7.5" /><path d="M21.5 12H10" /></g>
+        <g id="i-external"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 6 5.5h4.5" /></g>
+        <g id="i-cpu"><rect x="6.5" y="6.5" width="11" height="11" rx="2" /><rect x="10" y="10" width="4" height="4" rx="1" /><path d="M10 3.5v3M14 3.5v3M10 17.5v3M14 17.5v3M3.5 10h3M3.5 14h3M17.5 10h3M17.5 14h3" /></g>
+        <g id="i-refresh"><path d="M20 11a8 8 0 1 0-2.4 5.8" /><path d="M20 5v6h-6" /></g>
+        <g id="i-key"><circle cx="8" cy="15.5" r="3.5" /><path d="M10.5 13 20 3.5" /><path d="M17 6.5l2.5 2.5" /><path d="M14.5 9l2.5 2.5" /></g>
+        <g id="i-alert"><path d="M12 4.5 21 19.5H3z" /><path d="M12 10v4" /><path d="M12 16.8v.2" /></g>
+        <g id="i-shield"><path d="M12 3.5l8 2.8v5.6c0 4.6-3.4 7.7-8 8.6-4.6-.9-8-4-8-8.6V6.3z" /><path d="M9 12l2.2 2.2L15.5 10" /></g>
+      </defs>
+    </svg>
+
+    <div class="app">
+      <!-- Боковая панель -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">N</div>
+          <div class="brand-text">
+            <b>NEUROHUB</b>
+            <span>ИИ-студия и агент</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-nav="home">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-home" /></svg>
+            Обзор
+          </button>
+          <button class="nav-item" data-nav="chat">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chat" /></svg>
+            Чат с ИИ
+          </button>
+          <button class="nav-item" data-nav="agent">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-terminal" /></svg>
+            Агент
+          </button>
+          <button class="nav-item" data-nav="account">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user" /></svg>
+            Кабинет
+          </button>
+        </nav>
+
+        <div class="side-spacer"></div>
+
+        <div class="side-account" id="side-account">
+          <div class="miss">Нет входа в аккаунт</div>
+        </div>
+      </aside>
+
+      <!-- Основная область -->
+      <div class="main">
+        <div class="topbar">
+          <div class="title" id="topbar-title"><b>Обзор</b> · NEUROHUB</div>
+          <div class="topbar-right">
+            <span class="badge" id="plan-badge">Free</span>
+            <button class="btn btn-ghost" id="btn-refresh" title="Обновить данные">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Обзор -->
+          <section class="view active pad" id="view-home">
+            <div class="page">
+              <div class="hero glass-strong">
+                <span class="badge accent">NEUROHUB</span>
+                <h1 class="text-gradient">Приложение в стиле сайта</h1>
+                <p>
+                  Чат с моделями, автономный агент с реальным доступом к файлам и командам ОС,
+                  кабинет с ключом и лимитами — всё по вашей подписке, без VPN и без копирования ключа.
+                </p>
+              </div>
+
+              <div class="tiles">
+                <button class="card tile" data-goto="chat">
+                  <span class="icon-bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles" /></svg></span>
+                  <h3>Чат с ИИ</h3>
+                  <p>Стриминг ответов, выбор модели, память диалога — как на сайте.</p>
+                </button>
+                <button class="card tile" data-goto="agent">
+                  <span class="icon-bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-terminal" /></svg></span>
+                  <h3>Агент</h3>
+                  <p>Создаёт проекты, правит файлы и запускает команды прямо на вашем ПК.</p>
+                </button>
+                <button class="card tile" data-goto="account">
+                  <span class="icon-bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user" /></svg></span>
+                  <h3>Кабинет</h3>
+                  <p>Тариф, остаток 5-часового окна, личный API-ключ sk-ai-…</p>
+                </button>
+              </div>
+
+              <div class="grid-2" style="margin-top: 16px">
+                <div class="card stat">
+                  <div class="k">Тариф</div>
+                  <div class="v" id="home-plan">—</div>
+                  <div class="sub" id="home-plan-sub">войдите в аккаунт</div>
+                </div>
+                <div class="card stat">
+                  <div class="k">Аккаунт</div>
+                  <div class="v" id="home-email" style="font-size: 15px">—</div>
+                  <div class="sub" id="home-version">—</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Чат -->
+          <section class="view" id="view-chat">
+            <div class="chat-wrap">
+              <div class="chat-head">
+                <span class="icon-bubble" style="height: 34px; width: 34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cpu" /></svg></span>
+                <select class="select" id="chat-model" style="max-width: 320px"></select>
+                <span class="badge" id="chat-limit">—</span>
+                <button class="btn btn-subtle" id="chat-clear" style="margin-left: auto">Очистить</button>
+              </div>
+
+              <div class="chat-scroll" id="chat-scroll">
+                <div class="empty" id="chat-empty">
+                  <span class="icon-bubble" style="margin: 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles" /></svg></span>
+                  <h2>Чем помочь сегодня?</h2>
+                  <p>Задайте вопрос или попросите код — ответ модели появится здесь в реальном времени.</p>
+                </div>
+              </div>
+
+              <div class="chat-foot">
+                <div class="composer">
+                  <textarea id="chat-input" rows="1" placeholder="Спросите что угодно или опишите задачу…"></textarea>
+                  <button class="btn btn-primary btn-icon" id="chat-send" title="Отправить">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-send" /></svg>
+                  </button>
+                  <button class="btn btn-ghost btn-icon hidden" id="chat-stop" title="Остановить">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-stop" /></svg>
+                  </button>
+                </div>
+                <div class="hint">
+                  <span>Enter — отправить, Shift + Enter — новая строка</span>
+                  <span id="chat-note"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Агент -->
+          <section class="view" id="view-agent">
+            <div class="agent-grid">
+              <div class="panel glass-strong">
+                <div class="panel-head">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-300)"><use href="#i-terminal" /></svg>
+                  Задача агенту
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <span class="label">Рабочая папка</span>
+                    <div class="ws-row">
+                      <input class="input" id="agent-workspace" readonly />
+                      <button class="btn btn-ghost" id="agent-pick" title="Выбрать папку">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-folder" /></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <span class="label">Модель</span>
+                    <select class="select" id="agent-model"></select>
+                  </div>
+
+                  <label class="switch">
+                    <input type="checkbox" id="agent-auto" />
+                    <span>
+                      Автономный режим
+                      <small>Без подтверждений: агент сам выполняет команды и меняет файлы.</small>
+                    </span>
+                  </label>
+
+                  <div class="field">
+                    <span class="label">Что сделать?</span>
+                    <textarea class="input" id="agent-task" rows="6" placeholder="Например: создай проект на Next.js в папке site и запусти сборку"></textarea>
+                  </div>
+
+                  <div style="display: flex; gap: 8px">
+                    <button class="btn btn-primary" id="agent-run" style="flex: 1">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-play" /></svg>
+                      Запустить
+                    </button>
+                    <button class="btn btn-ghost hidden" id="agent-stop">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-stop" /></svg>
+                      Стоп
+                    </button>
+                  </div>
+                  <div class="ev-info" id="agent-tools"></div>
+                </div>
+              </div>
+
+              <div class="panel glass-strong">
+                <div class="panel-head">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-300)"><use href="#i-shield" /></svg>
+                  Ход работы
+                  <span class="badge" id="agent-state" style="margin-left: auto">ожидание</span>
+                </div>
+                <div class="log-wrap">
+                  <div class="log" id="agent-log">
+                    <div class="log-empty" id="agent-log-empty">
+                      Здесь появятся шаги агента: вызовы инструментов, их результат и итог задачи.
+                    </div>
+                  </div>
+                  <button class="log-to-bottom hidden" id="agent-to-bottom" title="Перейти к последним шагам">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /><path d="M5.5 12.5 12 19l6.5-6.5" /></svg>
+                    Вниз
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Кабинет -->
+          <section class="view pad" id="view-account">
+            <div class="page">
+              <div class="card" style="padding: 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px">
+                <span class="icon-bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user" /></svg></span>
+                <div style="min-width: 0">
+                  <div id="acc-email" style="font-weight: 600">—</div>
+                  <div class="muted" id="acc-sub" style="font-size: 12.5px">—</div>
+                </div>
+                <div style="margin-left: auto; display: flex; gap: 8px">
+                  <button class="btn btn-ghost" id="acc-site">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-external" /></svg>
+                    Открыть сайт
+                  </button>
+                  <button class="btn btn-ghost" id="acc-logout">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logout" /></svg>
+                    Выйти
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 14px">
+                <div class="card stat">
+                  <div class="k">Тариф</div>
+                  <div class="v" id="acc-plan">—</div>
+                  <div class="sub" id="acc-plan-sub">—</div>
+                </div>
+                <div class="card stat">
+                  <div class="k" id="acc-usage-k">Остаток 5-часового окна</div>
+                  <div class="v" id="acc-usage">—</div>
+                  <div class="sub" id="acc-usage-sub">—</div>
+                  <div class="bar"><i id="acc-bar" style="width: 0%"></i></div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 18px">
+                <div class="label" style="margin-bottom: 8px">Личный API-ключ (OpenAI-совместимый)</div>
+                <div class="key-row">
+                  <code id="acc-keycode">—</code>
+                  <button class="btn btn-ghost" id="acc-copy">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy" /></svg>
+                    Копировать
+                  </button>
+                </div>
+                <div class="muted" style="font-size: 12px; margin-top: 10px" id="acc-base">—</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вход -->
+    <div class="overlay hidden" id="login-overlay">
+      <div class="modal glass-strong">
+        <span class="icon-bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-login" /></svg></span>
+        <h2>Вход в NEUROHUB</h2>
+        <p>Откроется браузер со страницей входа. Если вы уже вошли на сайте, персональный ключ вернётся в приложение и сохранится автоматически.</p>
+        <div class="field" style="margin-top: 16px">
+          <span class="label">Адрес сервиса</span>
+          <input class="input" id="login-base" value="http://localhost:3000" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="login-go">Войти через сайт</button>
+          <button class="btn btn-ghost" id="login-skip">Позже</button>
+        </div>
+        <div class="auth-link hidden" id="login-link"></div>
+        <div class="status-line" id="login-status"></div>
+      </div>
+    </div>
+
+    <!-- Подтверждение действий агента -->
+    <div class="overlay hidden" id="ask-overlay">
+      <div class="modal wide glass-strong">
+        <span class="icon-bubble" style="color: #fde68a; border-color: rgba(250,204,21,.35); background: rgba(250,204,21,.1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-alert" /></svg>
+        </span>
+        <h2>Требуется разрешение</h2>
+        <p id="ask-question">—</p>
+        <div class="actions">
+          <button class="btn btn-ghost" id="ask-deny">Отклонить</button>
+          <button class="btn btn-primary" id="ask-allow">Разрешить</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

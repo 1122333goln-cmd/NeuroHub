@@ -1,0 +1,22 @@
+{
+  "name": "neurohub-code",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEUROHUB Code — автономный ИИ-агент для Windows (аналог Claude Code) на базе сервиса NEUROHUB.",
+  "main": "dist/index.js",
+  "bin": {
+    "neurohub": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.11",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}

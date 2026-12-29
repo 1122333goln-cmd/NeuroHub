@@ -1,0 +1,17 @@
+{
+  "name": "neurohub-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEUROHUB — десктопное приложение (чат, агент с доступом к ПК, кабинет).",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "electron .",
+    "dist": "node build.mjs --package"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^32.2.7",
+    "esbuild": "^0.24.0"
+  }
+}

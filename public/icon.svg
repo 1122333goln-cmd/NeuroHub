@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="NEUROHUB">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399" />
+      <stop offset="1" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#08080a" />
+  <rect x="140" y="140" width="232" height="232" rx="56" fill="none" stroke="url(#g)" stroke-width="26" />
+  <rect x="216" y="216" width="80" height="80" rx="20" fill="url(#g)" />
+  <g stroke="url(#g)" stroke-width="22" stroke-linecap="round">
+    <path d="M256 92v44M256 376v44M92 256h44M376 256h44" />
+    <path d="M176 92v44M336 92v44M176 376v44M336 376v44" />
+    <path d="M92 176h44M92 336h44M376 176h44M376 336h44" />
+  </g>
+</svg>
